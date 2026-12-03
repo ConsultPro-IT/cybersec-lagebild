@@ -1,0 +1,289 @@
+{
+  "_hinweis": "BEISPIEL mit erfundenen Angaben: Kopieren nach config/guard_registry.json und anpassen. Register der Komponenten, die der Sicherheits-Wächter prüft. Je Eintrag: wie die Version ermittelt wird (erste brauchbare Quelle gewinnt), wo es Sicherheitshinweise gibt, und 'fakten' = Tatsachen über den Betrieb, die das Modell zur Einordnung bekommt. Fakten mit '(ungeprueft)' sind Annahmen, keine Messungen. Arten: kernel, os, app, php, appliance (Router: avm/tplink), siehe README.",
+  "inventar_hosts": {
+    "nas": "NAS",
+    "spark": "Spark",
+    "jetson": "Jetson",
+    "gateway": "VPN-Gateway"
+  },
+  "komponenten": [
+    {
+      "id": "nas-kernel",
+      "name": "NAS-Kernel",
+      "host": "nas",
+      "art": "kernel",
+      "rolle": "Linux-Kernel des NAS",
+      "version": [
+        {
+          "q": "prometheus",
+          "label": "release",
+          "query": "node_uname_info{nodename=\"nas\"}"
+        },
+        {
+          "q": "inventar-kern",
+          "host": "nas"
+        }
+      ],
+      "kernel": {
+        "modus": "cvelist"
+      },
+      "fakten": [
+        "Beispiel: Hersteller-Kernel ohne eigene Paketquelle; Fixes können zurückportiert sein, ohne dass die Versionsnummer steigt",
+        "Auf dem NAS laufen Container; ein kompromittierter Container könnte über eine Kernel-Lücke zum Host ausbrechen"
+      ]
+    },
+    {
+      "id": "spark-kernel",
+      "name": "Spark-Kernel (Ubuntu)",
+      "host": "spark",
+      "art": "kernel",
+      "rolle": "Ubuntu-Kernel des KI-Rechners",
+      "version": [
+        {
+          "q": "prometheus",
+          "label": "release",
+          "query": "node_uname_info{nodename=~\"spark.*\"}"
+        },
+        {
+          "q": "inventar-kern",
+          "host": "spark"
+        }
+      ],
+      "kernel": {
+        "modus": "ubuntu",
+        "quelle": "linux",
+        "release": "noble"
+      },
+      "fakten": [
+        "Ubuntu 24.04; Updates kommen über apt (noble-security)",
+        "Der Rechner betreibt Dienste als Docker-Container und ist im Heimnetz erreichbar"
+      ]
+    },
+    {
+      "id": "gateway-kernel",
+      "name": "VPN-Gateway-Kernel (Ubuntu)",
+      "host": "gateway",
+      "art": "kernel",
+      "rolle": "Linux-Kernel des VPN-Gateways (einziger Weg von außen ins Netz)",
+      "version": [
+        {
+          "q": "prometheus",
+          "label": "release",
+          "query": "node_uname_info{instance=\"192.168.10.155:9100\"}"
+        },
+        {
+          "q": "inventar-kern",
+          "host": "gateway"
+        }
+      ],
+      "kernel": {
+        "modus": "ubuntu",
+        "quelle": "linux",
+        "release": "noble"
+      },
+      "fakten": [
+        "VPN-Zugang für das Netz; geprüft wird nur lesend über den Wartungs-Agenten (Port 9103, nur vom Docker-Host erreichbar) und die Messwerte des Node-Exporters"
+      ]
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "host": "nas",
+      "art": "app",
+      "rolle": "Dashboards auf dem NAS",
+      "version": [
+        {
+          "q": "docker-proxy",
+          "container": "grafana",
+          "regex": ":v?(\\d+\\.\\d+\\.\\d+)"
+        },
+        {
+          "q": "inventar-image",
+          "host": "nas",
+          "container": "grafana"
+        }
+      ],
+      "github": "grafana/grafana",
+      "kev": [
+        "grafana"
+      ],
+      "fakten": [
+        "Beispiel: Weboberfläche nur im Heimnetz, Anmeldung nötig"
+      ]
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "host": "nas",
+      "art": "app",
+      "rolle": "Messwerte, Port 9090 im Heimnetz ohne Anmeldung",
+      "version": [
+        {
+          "q": "http",
+          "url": "http://192.168.10.62:9090/api/v1/status/buildinfo",
+          "pfad": "data.version"
+        }
+      ],
+      "github": "prometheus/prometheus",
+      "kev": [
+        "prometheus"
+      ],
+      "fakten": [
+        "Beispiel: bewusst ohne Anmeldung, nur im Heimnetz erreichbar"
+      ]
+    },
+    {
+      "id": "os-nas",
+      "name": "NAS-Betriebssystem (Debian 12)",
+      "host": "nas",
+      "art": "os",
+      "rolle": "Debian-12-Basis des NAS",
+      "version": [
+        {
+          "q": "inventar-os",
+          "host": "nas"
+        }
+      ],
+      "eol": {
+        "slug": "debian",
+        "zyklus": "12"
+      },
+      "fakten": []
+    },
+    {
+      "id": "os-spark",
+      "name": "Spark-Betriebssystem (Ubuntu 24.04)",
+      "host": "spark",
+      "art": "os",
+      "rolle": "Ubuntu 24.04 des KI-Rechners",
+      "version": [
+        {
+          "q": "inventar-os",
+          "host": "spark"
+        }
+      ],
+      "eol": {
+        "slug": "ubuntu",
+        "zyklus": "24.04"
+      },
+      "fakten": []
+    }
+  ],
+  "wid_stichworte": {
+    "Linux-Kernel": [
+      "linux kernel",
+      "linux-kernel"
+    ],
+    "OpenSSH": [
+      "openssh"
+    ],
+    "Docker": [
+      "docker",
+      "containerd",
+      "runc"
+    ],
+    "nginx": [
+      "nginx"
+    ],
+    "Samba": [
+      "samba"
+    ],
+    "Grafana": [
+      "grafana"
+    ],
+    "Prometheus": [
+      "prometheus"
+    ],
+    "Python": [
+      "python"
+    ],
+    "Ubuntu": [
+      "ubuntu"
+    ],
+    "Debian": [
+      "debian"
+    ],
+    "OpenSSL": [
+      "openssl"
+    ]
+  },
+  "wid_bestand": {
+    "_hinweis": "Zuordnung der BSI-Stichworte zum Bestand. pakete = Paketnamen (Quell- oder Binaerpaket) in Hosts und Containern, komponente = Eintrag in komponenten, composer = PHP-Paket einer Anwendung (composer.lock), produkt/nicht = Woerter im Produktnamen der Meldung (nicht = andere Produktlinien, z. B. NGINX Plus), eigener_befund = hat eigene Pruefung im Waechter, allgemein = decken fast jede Woche etwas ab, nicht einzeln beachten.",
+    "Linux-Kernel": {
+      "eigener_befund": "Kernel-Befunde je Rechner"
+    },
+    "Docker": {
+      "eigener_befund": "Paketprüfung der Hosts (OSV)"
+    },
+    "OpenSSH": {
+      "pakete": [
+        "openssh"
+      ],
+      "produkt": [
+        "openssh"
+      ]
+    },
+    "nginx": {
+      "pakete": [
+        "nginx"
+      ],
+      "produkt": [
+        "nginx"
+      ],
+      "nicht": [
+        " plus",
+        "f5 ",
+        "gateway fabric",
+        "instance manager",
+        "ingress",
+        "njs",
+        "javascript",
+        "waf",
+        "dos",
+        "app protect",
+        "nginx one",
+        "unit"
+      ]
+    },
+    "Samba": {
+      "pakete": [
+        "samba"
+      ],
+      "produkt": [
+        "samba"
+      ]
+    },
+    "Grafana": {
+      "komponente": "grafana",
+      "produkt": [
+        "grafana"
+      ]
+    },
+    "Prometheus": {
+      "komponente": "prometheus",
+      "produkt": [
+        "prometheus"
+      ]
+    },
+    "Python": {
+      "allgemein": true
+    },
+    "Ubuntu": {
+      "allgemein": true
+    },
+    "Debian": {
+      "allgemein": true
+    },
+    "OpenSSL": {
+      "allgemein": true
+    }
+  },
+  "paket_fakten": {
+    "openssl": [
+      "Beispiel: Die Container-Images enthalten OpenSSL; die Lücke betrifft das Verarbeiten von CMS-Daten (ungeprueft, ob dort genutzt)"
+    ],
+    "openssh": [
+      "Beispiel: In den Alpine-Containern ist nur der SSH-Client enthalten, es läuft dort kein sshd"
+    ]
+  }
+}

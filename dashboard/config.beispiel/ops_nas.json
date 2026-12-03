@@ -1,0 +1,39 @@
+{
+  "host": "nas",
+  "title": "NAS",
+  "port": 9102,
+  "allowed": ["*"],
+  "items": [
+    {"id": "n-wiki", "kind": "container", "container": "wiki", "name": "Wiki", "desc": "Wissensbasis"},
+    {"id": "n-wiki-db", "kind": "container", "container": "wiki-db", "name": "Wiki-Datenbank"},
+    {"id": "n-wiki-backup", "kind": "container", "container": "wiki-backup", "name": "Wiki-Sicherung", "desc": "Planer für die tägliche Datenbanksicherung"},
+    {"id": "n-prom", "kind": "container", "container": "prometheus", "name": "Prometheus", "desc": "Metriken"},
+    {"id": "n-grafana", "kind": "container", "container": "grafana", "name": "Diagramme", "desc": "Dashboards für Metriken"},
+    {"id": "n-loki", "kind": "container", "container": "loki", "name": "Loki", "desc": "Logs, 30 Tage"},
+    {"id": "n-alloy", "kind": "container", "container": "alloy", "name": "Alloy", "desc": "Log- und Metrikversand"},
+    {"id": "n-cadvisor", "kind": "container", "container": "cadvisor", "name": "cAdvisor", "desc": "Container-Metriken"},
+    {"id": "n-gpumon", "kind": "container", "container": "gpu-monitor", "name": "GPU-Monitor", "desc": "Überwachung des KI-Rechners"},
+    {"id": "n-wlan-ctl", "kind": "container", "container": "wlan-controller", "name": "WLAN-Controller", "desc": "Access Points verwalten"},
+    {"id": "n-tresor", "kind": "container", "container": "passwort-tresor", "name": "Passwort-Tresor", "desc": "Passwortdatenbank im Browser"},
+    {"id": "n-dash", "kind": "container", "container": "dashboard", "name": "Dashboard (nginx)", "desc": "diese Seite"},
+    {"id": "n-status", "kind": "container", "container": "dashboard-status", "name": "Status-Dienst", "desc": "prüft Dienste, liefert Kennzahlen und diese Übersicht"},
+    {"id": "n-speedtest", "kind": "container", "container": "speedtest", "name": "Speedtest", "desc": "misst alle 6 Stunden die Internetgeschwindigkeit"},
+    {"id": "n-wlan", "kind": "container", "container": "dashboard-wlan", "name": "WLAN-Dienst", "desc": "liest Access Points und Geräte aus dem WLAN-Controller (nur lesend)"},
+    {"id": "n-proxy", "kind": "container", "container": "docker-proxy", "name": "Docker-Proxy (nur lesend)", "desc": "erlaubt dieser Übersicht nur GET auf Container"},
+
+    {"kind": "health", "file": "/health/health.json", "prefix": "n-hw", "max_age_s": 1800},
+    {"kind": "health", "file": "/wlan/wlan_health.json", "prefix": "n-wlan", "group": "WLAN", "max_age_s": 300},
+
+    {"id": "n-prom-targets", "kind": "prom_targets", "name": "Prometheus-Ziele", "desc": "KI-Rechner, Gateway und Prometheus selbst", "url": "http://192.168.10.62:9090"},
+
+    {"id": "n-backup", "kind": "job", "name": "Wiki-Datenbanksicherung", "desc": "Datenbank-Dump und Konfiguration, 14 Tage Aufbewahrung (Beispiel: liegt auf demselben Host)",
+     "schedule": {"cron": "50 3 * * *"}, "grace_s": 1800,
+     "evidence": {"type": "file_mtime", "path": "/data/db_backups/db-*.sql.gz", "count": true}},
+    {"id": "n-speedtest-job", "kind": "job", "name": "Internet-Speedtest", "desc": "Download, Upload und Ping gegen Cloudflare",
+     "schedule": {"every_s": 21600}, "grace_s": 3600,
+     "evidence": {"type": "json", "url": "http://speedtest:8001/speedtest.json", "path": "latest.ts", "fmt": "iso_utc"}},
+
+    {"id": "n-gap-backup", "kind": "gap", "name": "Datensicherung außer Haus", "desc": "Die Sicherungen liegen auf demselben Host; für Dateien und die übrige Docker-Konfiguration gibt es keine Sicherung (Beispiel für eine bekannte Lücke).",
+     "detail": "nicht eingerichtet"}
+  ]
+}

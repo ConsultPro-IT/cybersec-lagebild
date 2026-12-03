@@ -1,0 +1,19 @@
+{
+  "host": "nas",
+  "smart": {"mode": "direct"},
+  "raid": [
+    {"md": "md1", "name": "RAID 5 Datenspeicher", "role": "4 × 8 TB"},
+    {"md": "md2", "name": "RAID 1 Cache", "role": "2 × 1 TB NVMe"}
+  ],
+  "btrfs": true,
+  "disks": [
+    {"dev": "/dev/sda", "name": "Festplatte 1", "role": "Datenspeicher (RAID 5)"},
+    {"dev": "/dev/sdb", "name": "Festplatte 2", "role": "Datenspeicher (RAID 5)"},
+    {"dev": "/dev/sdc", "name": "Festplatte 3", "role": "Datenspeicher (RAID 5)"},
+    {"dev": "/dev/sdd", "name": "Festplatte 4", "role": "Datenspeicher (RAID 5)"},
+    {"dev": "/dev/nvme0n1", "name": "NVMe-Cache 1", "role": "Cache (RAID 1)"},
+    {"dev": "/dev/nvme1n1", "name": "NVMe-Cache 2", "role": "Cache (RAID 1)"},
+    {"dev": "/dev/nvme2n1", "name": "System-SSD", "role": "Betriebssystem"}
+  ],
+  "temp": {"hwmon": "coretemp", "name": "Prozessor", "role": "x86-Prozessor", "warn": 85, "fail": 95}
+}

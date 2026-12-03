@@ -1,0 +1,61 @@
+{
+  "title": "Heimnetz-Dashboard",
+  "subtitle": "192.168.10.62",
+  "betreiber": "",
+  "ort": "",
+  "lat": 51.17,
+  "lon": 10.45,
+  "lagebild_url": "http://192.168.10.62:7073/",
+  "groups": [
+    {
+      "id": "wissen",
+      "name": "Wissen & KI",
+      "items": [
+        {"id": "wiki", "name": "Wiki", "desc": "Wissensbasis und Notizen", "url": "http://192.168.10.62:6875", "host": "NAS", "icon": "book", "hue": 214, "kw": "wiki dokumentation notizen"},
+        {"id": "chat", "name": "Chat-Oberfläche", "desc": "Chat mit dem lokalen Sprachmodell", "url": "http://192.168.10.178:3000", "host": "Spark", "icon": "chat", "hue": 152, "kw": "ki llm chat", "check": {"type": "http", "url": "http://192.168.10.178:3000/health"}},
+        {"id": "tracing", "name": "Tracing", "desc": "Anfragen und Kosten der Modelle", "url": "http://192.168.10.178:3100", "host": "Spark", "icon": "trace", "hue": 276, "kw": "tracing logs ki", "check": {"type": "http", "url": "http://192.168.10.178:3100/health"}},
+        {"id": "gateway", "name": "Modell-Gateway", "desc": "Einheitlicher Zugang zu den Modellen", "url": "http://192.168.10.178:4000/ui", "host": "Spark", "icon": "route", "hue": 332, "kw": "gateway proxy api", "check": {"type": "http", "url": "http://192.168.10.178:4000/health"}}
+      ]
+    },
+    {
+      "id": "ueberwachung",
+      "name": "Überwachung",
+      "items": [
+        {"id": "diagramme", "name": "Diagramme", "desc": "Diagramme für NAS und KI-Rechner", "url": "http://192.168.10.62:3300", "host": "NAS", "icon": "gauge", "hue": 26, "kw": "metriken diagramme monitoring", "check": {"type": "http", "url": "http://192.168.10.62:3300/api/health"}},
+        {"id": "prometheus", "name": "Prometheus", "desc": "Metriken und Ziele", "url": "http://192.168.10.62:9090", "host": "NAS", "icon": "flame", "hue": 8, "kw": "metriken targets monitoring", "check": {"type": "http", "url": "http://192.168.10.62:9090/-/ready"}},
+        {"id": "gpumonitor", "name": "GPU-Monitor", "desc": "Zustand des KI-Rechners", "url": "http://192.168.10.62:8765", "host": "NAS", "icon": "cpu", "hue": 174, "kw": "gpu überwachung"}
+      ]
+    },
+    {
+      "id": "netz",
+      "name": "Netzwerk & NAS",
+      "items": [
+        {"id": "nas", "name": "NAS", "desc": "Verwaltung: Speicher, Docker, Dateien", "url": "http://192.168.10.62", "host": "NAS", "icon": "drive", "hue": 232, "kw": "speicher volumes docker dateien"},
+        {"id": "fritzbox", "name": "Router", "desc": "Internet, WLAN, DNS", "url": "http://192.168.10.1", "host": "Netz", "icon": "wifi", "hue": 198, "kw": "router internet wlan dns"},
+        {"id": "omada", "name": "WLAN-Controller", "desc": "Access Points verwalten", "url": "https://192.168.10.62:8043", "host": "NAS", "icon": "network", "hue": 188, "kw": "wlan access point controller"}
+      ]
+    },
+    {
+      "id": "werkzeuge",
+      "name": "Werkzeuge",
+      "items": [
+        {"id": "tresor", "name": "Passwort-Tresor", "desc": "Passwortdatenbank im Browser", "url": "https://192.168.10.62:3001", "host": "NAS", "icon": "key", "hue": 128, "kw": "passwort kennwort tresor", "check": {"type": "http", "url": "https://192.168.10.62:3001"}},
+        {"id": "git", "name": "Git-Server", "desc": "Eigener Server für den Quellcode", "url": "http://192.168.10.62:6610", "host": "NAS", "icon": "git", "hue": 52, "kw": "git code repository quellcode"}
+      ]
+    }
+  ],
+  "hosts": [
+    {"id": "h-nas", "name": "NAS", "check": {"type": "tcp", "host": "192.168.10.62", "port": 22}},
+    {"id": "h-spark", "name": "Spark", "check": {"type": "tcp", "host": "192.168.10.178", "port": 22}},
+    {"id": "h-jetson", "name": "Jetson", "check": {"type": "tcp", "host": "192.168.10.200", "port": 22}},
+    {"id": "h-gateway", "name": "VPN-Gateway", "check": {"type": "tcp", "host": "192.168.10.155", "port": 22}},
+    {"id": "h-fritz", "name": "Router", "check": {"type": "tcp", "host": "192.168.10.1", "port": 80}}
+  ],
+  "background": [
+    {"id": "b-vllm", "name": "Sprachmodell-Server", "host": "Spark", "check": {"type": "http", "url": "http://192.168.10.178:8000/health"}},
+    {"id": "b-gate", "name": "Gate-Dienst", "host": "Spark", "check": {"type": "http", "url": "http://192.168.10.178:8090/health"}},
+    {"id": "b-speech", "name": "Sprachknoten", "host": "Jetson", "check": {"type": "http", "url": "http://192.168.10.200:8080/health"}},
+    {"id": "b-wikichat", "name": "Wiki-Assistent", "host": "Jetson", "check": {"type": "http", "url": "http://192.168.10.200:8100/health"}},
+    {"id": "b-smb", "name": "SMB", "host": "NAS", "check": {"type": "tcp", "host": "192.168.10.62", "port": 445}}
+  ]
+}

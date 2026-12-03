@@ -1,0 +1,412 @@
+{
+  "_hinweis": "BEISPIEL mit erfundenen Werten: Kopieren nach config/config.json und an das eigene Netz anpassen. Adressen 192.168.10.x, Rollen nas, spark, jetson, dbserver, vm, laptop, gateway sind die Beispielumgebung. Die Kennungen unter critical_svc und metric_rules müssen zu den Diensten und Messwerten des Dashboards passen (dashboard/config.beispiel).",
+  "sources": {
+    "ops": "http://192.168.10.62:7070/ops.json",
+    "status": "http://192.168.10.62:7070/status.json",
+    "wlan": "http://192.168.10.62:7070/wlan.json",
+    "speedtest": "http://192.168.10.62:7070/speedtest.json",
+    "services": "http://192.168.10.62:7070/services.json"
+  },
+  "collect_interval_s": 30,
+  "stale": {
+    "ops": 120,
+    "status": 120,
+    "wlan": 300,
+    "agent_s": 600,
+    "scan_s": 900,
+    "fritz_s": 600
+  },
+  "llm": {
+    "url": "http://192.168.10.178:8000/v1",
+    "model": "auto",
+    "interval_s": 600,
+    "min_gap_s": 90,
+    "timeout_s": 120,
+    "max_tokens": 2500,
+    "temperature": 0.2,
+    "stale_s": 1800
+  },
+  "guard": {
+    "enabled": true,
+    "interval_s": 3600,
+    "start_delay_s": 90,
+    "dir": "/data/guard",
+    "prometheus": "http://192.168.10.62:9090",
+    "docker_proxy": "http://docker-proxy:2375",
+    "registry": "/config/guard_registry.json",
+    "private_hosts": []
+  },
+  "wartung": {
+    "enabled": true,
+    "stale_h": 24,
+    "timeout_s": 120,
+    "agents": {
+      "spark": "http://192.168.10.178:9103",
+      "jetson": "http://192.168.10.200:9103",
+      "nas": "http://192.168.10.62:9103",
+      "gateway": "http://192.168.10.155:9103"
+    }
+  },
+  "exposure": {
+    "enabled": true,
+    "interval_s": 1800,
+    "soll_file": "/config/soll.json"
+  },
+  "weltlage": {
+    "enabled": true,
+    "interval_s": 3600,
+    "geoip_file": "/data/geoip/geoip_v4.bin"
+  },
+  "fluss": {
+    "tage": 35
+  },
+  "fritz": {
+    "url": "http://192.168.10.1:49000",
+    "interval_s": 60
+  },
+  "scan": {
+    "file": "/scan/scan.json",
+    "targets_file": "/scan/targets.json",
+    "probes_file": "/scan/probes.json",
+    "subnet": "192.168.10.0/24",
+    "arp_interval_s": 120,
+    "port_interval_s": 1800,
+    "ports": [
+      21,
+      22,
+      23,
+      25,
+      53,
+      80,
+      81,
+      110,
+      139,
+      143,
+      443,
+      445,
+      515,
+      548,
+      554,
+      631,
+      873,
+      993,
+      1433,
+      1883,
+      2049,
+      3000,
+      3001,
+      3100,
+      3306,
+      3389,
+      4000,
+      5000,
+      5001,
+      5900,
+      6333,
+      6875,
+      7070,
+      7071,
+      7072,
+      7073,
+      8000,
+      8008,
+      8080,
+      8081,
+      8082,
+      8088,
+      8090,
+      8096,
+      8100,
+      8123,
+      8443,
+      9000,
+      9090,
+      9100,
+      9101,
+      9102,
+      9443,
+      9999
+    ],
+    "core_probe_hosts": [
+      "192.168.10.62"
+    ],
+    "missing_grace_s": 420,
+    "new_device_min_scans": 2,
+    "port_baseline_scans": 3
+  },
+  "candidates": {
+    "max": 15,
+    "ignore_ports_above": 32000,
+    "dismiss_days": 30
+  },
+  "critical_svc": [
+    "nas",
+    "fritzbox",
+    "h-nas",
+    "h-spark",
+    "h-jetson",
+    "h-fritz",
+    "b-vllm",
+    "prometheus"
+  ],
+  "metric_rules": [
+    {
+      "key": "nas.cpu",
+      "name": "NAS Prozessorlast",
+      "host": "nas",
+      "unit": "%",
+      "mean15_warn": 90
+    },
+    {
+      "key": "nas.mem",
+      "name": "NAS Arbeitsspeicher",
+      "host": "nas",
+      "unit": "%",
+      "warn": 88,
+      "crit": 95
+    },
+    {
+      "key": "nas.containers",
+      "name": "NAS Container laufend",
+      "host": "nas",
+      "unit": "",
+      "drop_vs_median": 2
+    },
+    {
+      "key": "nas.uptime",
+      "name": "NAS Laufzeit",
+      "host": "nas",
+      "unit": "s",
+      "reboot_s": 3600
+    },
+    {
+      "key": "spark.cpu",
+      "name": "Spark Prozessorlast",
+      "host": "spark",
+      "unit": "%",
+      "mean15_warn": 90
+    },
+    {
+      "key": "spark.mem",
+      "name": "Spark Arbeitsspeicher",
+      "host": "spark",
+      "unit": "%",
+      "warn": 90,
+      "crit": 96
+    },
+    {
+      "key": "spark.temp",
+      "name": "Spark Temperatur",
+      "host": "spark",
+      "unit": "°C",
+      "warn": 80,
+      "crit": 90
+    },
+    {
+      "key": "spark.disk",
+      "name": "Spark Speicherbelegung",
+      "host": "spark",
+      "unit": "%",
+      "warn": 80,
+      "crit": 92,
+      "forecast": true
+    },
+    {
+      "key": "spark.uptime",
+      "name": "Spark Laufzeit",
+      "host": "spark",
+      "unit": "s",
+      "reboot_s": 3600
+    },
+    {
+      "key": "jetson.cpu",
+      "name": "Jetson Prozessorlast",
+      "host": "jetson",
+      "unit": "%",
+      "mean15_warn": 90
+    },
+    {
+      "key": "jetson.mem",
+      "name": "Jetson Arbeitsspeicher",
+      "host": "jetson",
+      "unit": "%",
+      "warn": 90,
+      "crit": 96
+    },
+    {
+      "key": "jetson.temp",
+      "name": "Jetson Temperatur",
+      "host": "jetson",
+      "unit": "°C",
+      "warn": 80,
+      "crit": 92
+    },
+    {
+      "key": "jetson.disk",
+      "name": "Jetson Speicherbelegung",
+      "host": "jetson",
+      "unit": "%",
+      "warn": 80,
+      "crit": 92,
+      "forecast": true
+    },
+    {
+      "key": "jetson.uptime",
+      "name": "Jetson Laufzeit",
+      "host": "jetson",
+      "unit": "s",
+      "reboot_s": 3600
+    },
+    {
+      "key": "jetson.containers",
+      "name": "Jetson Container laufend",
+      "host": "jetson",
+      "unit": "",
+      "drop_vs_median": 1
+    },
+    {
+      "key": "dbserver.cpu",
+      "name": "dbserver Prozessorlast",
+      "host": "dbserver",
+      "unit": "%",
+      "mean15_warn": 90
+    },
+    {
+      "key": "dbserver.mem",
+      "name": "dbserver Arbeitsspeicher",
+      "host": "dbserver",
+      "unit": "%",
+      "warn": 92,
+      "crit": 97
+    },
+    {
+      "key": "dbserver.datadisk",
+      "name": "dbserver Datenplatte",
+      "host": "dbserver",
+      "unit": "%",
+      "warn": 80,
+      "crit": 92,
+      "forecast": true
+    },
+    {
+      "key": "dbserver.disk",
+      "name": "dbserver Systemplatte",
+      "host": "dbserver",
+      "unit": "%",
+      "warn": 80,
+      "crit": 92,
+      "forecast": true
+    },
+    {
+      "key": "dbserver.uptime",
+      "name": "dbserver Laufzeit",
+      "host": "dbserver",
+      "unit": "s",
+      "reboot_s": 3600
+    },
+    {
+      "key": "sql.cpu",
+      "name": "SQL Server Prozessorlast",
+      "host": "dbserver",
+      "unit": "%",
+      "mean15_warn": 90
+    },
+    {
+      "key": "sql.logpct",
+      "name": "SQL Server Protokoll belegt",
+      "host": "dbserver",
+      "unit": "%",
+      "warn": 70,
+      "crit": 90
+    }
+  ],
+  "known_devices": {
+    "192.168.10.1": {
+      "name": "Router",
+      "role": "Router, DHCP, DNS",
+      "watch": "warn"
+    },
+    "192.168.10.24": {
+      "name": "Switch",
+      "role": "Netzwerk"
+    },
+    "192.168.10.25": {
+      "name": "Access Point 1",
+      "role": "WLAN"
+    },
+    "192.168.10.26": {
+      "name": "Access Point 2",
+      "role": "WLAN"
+    },
+    "192.168.10.33": {
+      "name": "Spielkonsole",
+      "role": "Spielkonsole"
+    },
+    "192.168.10.37": {
+      "name": "Haushaltsgerät",
+      "role": "Haushalt"
+    },
+    "192.168.10.42": {
+      "name": "Drucker",
+      "role": "Drucker"
+    },
+    "192.168.10.49": {
+      "name": "Laptop",
+      "role": "Arbeitsgerät"
+    },
+    "192.168.10.62": {
+      "name": "NAS",
+      "role": "NAS (Beispiel)"
+    },
+    "192.168.10.155": {
+      "name": "vpn-gateway",
+      "role": "VPN-Zugang von unterwegs",
+      "watch": "warn"
+    },
+    "192.168.10.166": {
+      "name": "VM",
+      "role": "VM auf dem NAS",
+      "watch": "warn"
+    },
+    "192.168.10.172": {
+      "name": "Smartphone",
+      "role": "Handy"
+    },
+    "192.168.10.176": {
+      "name": "dbserver",
+      "role": "Datenbank-VM auf dem NAS",
+      "watch": "warn"
+    },
+    "192.168.10.178": {
+      "name": "Spark",
+      "role": "KI-Rechner",
+      "watch": "warn"
+    },
+    "192.168.10.200": {
+      "name": "Jetson",
+      "role": "KI-Rechner",
+      "watch": "warn"
+    },
+    "192.168.10.210": {
+      "name": "dashboard-lan",
+      "role": "Dashboard (macvlan)"
+    },
+    "192.168.10.211": {
+      "name": "lagebild-scan",
+      "role": "Netzwerkscanner des Lagebilds (macvlan)"
+    }
+  },
+  "vendors": {
+    "08:B6:57": "AVM",
+    "3C:6A:D2": "TP-Link",
+    "B0:DC:EF": "Intel",
+    "52:54:00": "QEMU/KVM",
+    "02:42:C0": "Docker"
+  },
+  "ui": {
+    "titel": "Lagebild",
+    "untertitel": "Heimnetz",
+    "betreiber": "",
+    "klassisch": "http://192.168.10.62:7070/"
+  }
+}

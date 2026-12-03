@@ -1,0 +1,3 @@
+# Eigene Einstellungen und Zugangsdaten: nie einchecken. Vorlage ist config.beispiel/
+config/
+*.env

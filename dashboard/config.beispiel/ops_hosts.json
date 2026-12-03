@@ -1,0 +1,8 @@
+[
+  {"id": "nas", "name": "NAS", "desc": "Docker-Host, Wissen, Überwachung", "url": "http://ops:9102/ops.json"},
+  {"id": "spark", "name": "Spark", "desc": "KI-Rechner: Sprachmodelle und Dienste", "url": "http://192.168.10.178:9102/ops.json"},
+  {"id": "jetson", "name": "Jetson", "desc": "KI-Rechner (Edge): Sprache und Wissens-Index", "url": "http://192.168.10.200:9102/ops.json"},
+  {"id": "dbserver", "name": "dbserver", "desc": "Datenbank-Server (SQL Server auf Linux)", "url": "http://192.168.10.200:9102/relay/dbserver"},
+  {"id": "vm", "name": "VM", "desc": "Virtuelle Maschine für die Mail-Sortierung", "url": "http://192.168.10.200:9102/relay/vm"},
+  {"id": "laptop", "name": "Laptop", "desc": "Arbeitslaptop, nur wenn an und im Netz", "url": "http://192.168.10.200:9102/relay/laptop", "optional": true}
+]

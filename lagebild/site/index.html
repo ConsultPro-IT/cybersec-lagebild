@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Lagebild</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e1321'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%238b9cff' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%235eead4'/%3E%3C/svg%3E">
+<script src="theme.js"></script>
+<script src="eco.js"></script>
+<link rel="stylesheet" href="lagebild.css">
+<link rel="stylesheet" href="kopf.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="Lagebild">
+      <span class="logo" id="logo" aria-hidden="true"></span>
+      <span class="brand-t"><b>Lagebild</b><small></small></span>
+    </a>
+    <div class="top-mid"><span id="judge-chip" class="chip chip-btn" role="button" tabindex="0" title="Wie das Urteil zustande kam"></span></div>
+    <div class="top-r">
+      <span class="clock" id="clock" aria-label="Uhrzeit"></span>
+      <button id="btn-kopf" class="icon-btn" type="button" aria-label="Welt und Meine Geräte im Vollbild" title="Welt und Meine Geräte: Angriffe draußen, Meldungen für deine Geräte (Vollbild)" hidden></button>
+      <button id="btn-karte" class="icon-btn" type="button" aria-label="Angriffskarte" title="Angriffskarte: Was erreicht ein Angreifer von wo aus?" hidden></button>
+      <button id="ask" class="icon-btn" type="button" aria-label="Frage stellen" title="Frage an das Lagebild stellen"></button>
+      <button id="edit" class="icon-btn" type="button" aria-pressed="false" aria-label="Kacheln anordnen" title="Kacheln anordnen"></button>
+      <button id="btn-theme" class="icon-btn" type="button" aria-label="Farbschema wechseln" title="Farbschema wechseln"></button>
+      <a class="icon-btn" id="link-classic" href="#" hidden title="Zum klassischen Dashboard" aria-label="Zum klassischen Dashboard"></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div id="banner"></div>
+  <div class="greet"><h1 id="greet"></h1><p id="greet-sub"></p></div>
+  <section id="hero" aria-live="polite"></section>
+  <div class="cols" id="cols">
+    <div class="col col-main" data-col="main"></div>
+    <div class="col col-mid" data-col="mid"></div>
+    <div class="cols-right">
+      <div class="col col-side" data-col="side"></div>
+      <div class="cols-far">
+        <div class="col col-extra" data-col="extra"></div>
+        <div class="col col-extra2" data-col="extra2"></div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<div class="ed-fixed" id="ed-fixed" hidden>
+  <span><b>Anordnen</b> · Karten in eine andere Spalte ziehen (auf dem iPad kurz gedrückt halten, dann ziehen), ausblenden oder zurücksetzen. <span id="ed-scope">Gilt für alle Geräte.</span></span>
+  <button class="btn" id="ed-reset" type="button">Zurücksetzen</button>
+  <button class="btn primary" id="ed-done" type="button">Fertig</button>
+</div>
+
+<dialog id="dlg" aria-label="Wie das Urteil zustande kam">
+  <div class="dlg-in">
+    <div class="dlg-h"><b id="dlg-title">Wie das Urteil zustande kam</b><button class="icon-btn" id="dlg-x" type="button" aria-label="Schließen"></button></div>
+    <div id="dlg-body" class="dlg-body"></div>
+  </div>
+</dialog>
+<dialog id="sheet" class="sheet" aria-label="Details">
+  <div class="sheet-in"><div class="sheet-h" id="sheet-h"></div><div class="sheet-body" id="sheet-body"></div></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="sortable.min.js" defer></script>
+<script src="kopf.js" defer></script>
+<script src="lagebild.js" defer></script>
+</body>
+</html>

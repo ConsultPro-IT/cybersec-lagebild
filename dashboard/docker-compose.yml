@@ -1,0 +1,161 @@
+# Dashboard: Dienste-Übersicht, Betrieb, WLAN und Internet-Geschwindigkeit im Heimnetz.
+# Start: cp -r config.beispiel config (anpassen), docker compose up -d, ./deploy.sh
+# Alle Pfade sind relativ zu diesem Ordner. Eigene Einstellungen liegen in ./config (nicht im Repository).
+services:
+  dashboard:
+    image: nginx:alpine
+    container_name: dashboard
+    restart: unless-stopped
+    ports:
+      - 7070:80
+    volumes:
+      # Seite aus dem Volume (nicht aus dem Home-Ordner): Auf manchen NAS-Systemen sperren ACLs dort den nginx-Worker aus.
+      # Befüllen/Aktualisieren: ./deploy.sh
+      - site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - speedtest
+      - status
+
+  status:
+    image: python:3.12-alpine
+    container_name: dashboard-status
+    restart: unless-stopped
+    command: python -u /app/status_server.py
+    environment:
+      PROM_URL: http://192.168.10.62:9090   # anpassen: Adresse von Prometheus
+      INTERVAL: "15"
+      SERVICES_JSON: /site/services.json
+    volumes:
+      - ./status_server.py:/app/status_server.py:ro
+      - ./config/ops_hosts.json:/app/ops_hosts.json:ro
+      - site:/site:ro
+    mem_limit: 128m
+
+  # Zweiter nginx mit eigener Heimnetz-Adresse (macvlan), z. B. für einen Namen ohne Port (http://dashboard.example.lan).
+  # Nötig, wenn die Ports 80/443 des Hosts belegt sind. Auch der Netzwerkscanner des Lagebilds hängt an diesem macvlan-Netz.
+  # Gleiche Seite (Volume site) und gleiche nginx.conf wie `dashboard` (:7070).
+  # Einschränkung (macvlan): der Host selbst erreicht 192.168.10.210 nicht, alle anderen Geräte im Netz schon.
+  # Anpassen: Adresse und MAC unten, Subnetz im Block "networks".
+  dashboard-lan:
+    image: nginx:alpine
+    container_name: dashboard-lan
+    restart: unless-stopped
+    volumes:
+      - site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      default: {}
+      lan:
+        ipv4_address: 192.168.10.210
+        mac_address: "02:42:c0:a8:0a:d2"
+    depends_on:
+      - speedtest
+      - status
+
+  # Betriebsübersicht des Hosts: Agent + schreibgeschützter Docker-Proxy (nur GET auf /containers).
+  # Der Agent selbst bekommt NICHT den Docker-Socket, sondern spricht mit dem Proxy.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+
+  ops:
+    image: python:3.12-alpine
+    container_name: dashboard-ops
+    restart: unless-stopped
+    command: python -u /app/ops_agent.py
+    environment:
+      OPS_CONFIG: /app/ops.json
+      DOCKER_URL: http://docker-proxy:2375
+      TZ: CET-1CEST,M3.5.0,M10.5.0/3
+    volumes:
+      - ./ops/ops_agent.py:/app/ops_agent.py:ro
+      - ./config/ops_nas.json:/app/ops.json:ro
+      # Beispiel: Sicherungsordner einbinden, damit Aufgaben mit "evidence": file_mtime prüfen können, ob die letzte Sicherung frisch ist
+      # - /pfad/zu/db-sicherungen:/data/db_backups:ro
+      - health_data:/health:ro
+      - wlan_data:/wlan:ro
+    mem_limit: 128m
+    depends_on:
+      - docker-proxy
+
+  # Hardware-Gesundheit des Hosts: SMART der Platten (nur lesend, Geräte mit :r durchgereicht, kein Selbsttest), RAID- und btrfs-Zustand.
+  # Eigener Container, weil er Zugriff auf die Platten braucht; der Betriebs-Agent liest nur die fertige Datei (Volume health_data).
+  # Sicherheitsabwägung: Der Container bekommt Rohzugriff auf die Geräte (SYS_RAWIO) und SYS_ADMIN. Nur starten, wenn das vertretbar ist.
+  health:
+    image: python:3.12-alpine
+    container_name: dashboard-health
+    restart: unless-stopped
+    command: sh -c "apk add -q --no-cache smartmontools >/dev/null 2>&1; exec python -u /app/health_collect.py --config /app/health.json --out /health/health.json --state /health/state.json --loop 600"
+    cap_add:
+      - SYS_RAWIO
+      - SYS_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    # Die eigenen Platten eintragen (lesend) und in config/health_nas.json unter "disks" beschreiben. Beispiel:
+    # devices:
+    #   - "/dev/sda:/dev/sda:r"
+    #   - "/dev/sdb:/dev/sdb:r"
+    #   - "/dev/nvme0n1:/dev/nvme0n1:r"
+    volumes:
+      - ./ops/health_collect.py:/app/health_collect.py:ro
+      - ./config/health_nas.json:/app/health.json:ro
+      - health_data:/health
+    mem_limit: 128m
+
+  # WLAN: liest nur lesend per Omada-Open-API (Client-Modus, Rolle Viewer) Access Points, Funkzellen, Geräte und Verkehr,
+  # liefert /wlan.json und schreibt den Zustand der Access Points für die Betriebsübersicht (Volume wlan_data).
+  # Zugangsdaten: config/omada.env (nur für den Betreiber lesbar, angelegt mit ./omada_zugang.sh), nie in dieser Datei.
+  # Ohne Omada-Controller diesen Dienst weglassen (und "wlan" aus nginx.conf und ops_nas.json entfernen).
+  wlan:
+    image: python:3.12-alpine
+    container_name: dashboard-wlan
+    restart: unless-stopped
+    command: python -u /app/wlan_server.py
+    env_file:
+      - ./config/omada.env
+    environment:
+      OMADA_URL: https://192.168.10.62:8043   # anpassen: Adresse des Omada-Controllers
+      INTERVAL: "60"
+      DATA_DIR: /data
+    volumes:
+      - ./wlan/wlan_server.py:/app/wlan_server.py:ro
+      - wlan_data:/data
+    mem_limit: 96m
+
+  speedtest:
+    image: python:3.12-alpine
+    container_name: speedtest
+    restart: unless-stopped
+    command: sh -c "apk add --no-cache ca-certificates && python /app/speedtest_server.py"
+    ports:
+      - 7072:8001
+    volumes:
+      - ./speedtest_server.py:/app/speedtest_server.py:ro
+      - speedtest_data:/data
+
+networks:
+  # Eigene Adresse im Heimnetz (macvlan auf eth0); nur 192.168.10.210 wird von Docker vergeben.
+  # Anpassen: parent (Netzwerkkarte des Hosts), subnet, gateway und ip_range an das eigene Netz.
+  lan:
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+          gateway: 192.168.10.1
+          ip_range: 192.168.10.210/32
+
+volumes:
+  speedtest_data:
+  health_data:
+  wlan_data:
+  site:

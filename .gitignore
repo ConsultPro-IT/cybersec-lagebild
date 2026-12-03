@@ -1,0 +1,23 @@
+# Persönliche Einstellungen: im Repository liegen nur die Vorlagen unter config.beispiel/
+lagebild/config/
+dashboard/config/
+
+# Zugangsdaten und Laufzeitdaten, nie einchecken
+*.env
+!*.env.beispiel
+telegram.json
+*.sqlite
+*.sqlite-*
+geoip_v4.bin
+dbip-*.csv*
+
+# Sicherungen, Zwischenstände
+*.bak
+*.bak_*
+*_bak_*
+*_vor_*
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

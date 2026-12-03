@@ -1,0 +1,60 @@
+# CyberSec-Lagebild
+
+Ein **Lagebild zur Sicherheit des eigenen Netzes** und ein **Dashboard** als Datenquelle dafür, für ein Heimnetz oder ein kleines Büronetz mit einem NAS,
+ein paar Servern und einem Router. Beides läuft als kleine Docker-Dienste mit nur der Python-Standardbibliothek und nginx.
+
+| Teil | Zweck |
+|---|---|
+| [**`lagebild/`**](lagebild) | Fasst die Sicherheitslage zusammen: ein Sprachmodell urteilt über die Messdaten, feste Regeln setzen die Mindestgrade, ein Wächter gleicht die Software mit CISA KEV, EPSS, BSI/CERT-Bund und OSV ab. Dazu Angriffsfläche (Soll gegen Ist je Dienst), Netz-Entdeckung und eine Weltkarte der Angreifer-Adressen |
+| [**`dashboard/`**](dashboard) | Startseite des Netzes: Dienste mit Statuspunkt, Betriebsübersicht der Rechner, WLAN, Internet-Geschwindigkeit. Liefert die JSON-Daten, die das Lagebild liest |
+
+Das Lagebild **liest nur**: Es verändert nichts auf den Rechnern, führt keine Befehle aus, und das Modell hat weder Werkzeuge noch Zugangsdaten.
+
+Als Gegenstück für den Mac gibt es ein [Desktop-Widget mit Fenster](https://github.com/ConsultPro-IT/cybersec-lagebild-widget), das die Daten dieses Lagebilds anzeigt.
+
+## Aufbau
+
+```
+ Rechner (Messagent, ops-agent) ─┐
+ Prometheus, Router, Omada ──────┼─▶  Dashboard  ─▶ JSON auf :7070 ─┐
+ Speedtest, Dienstprüfungen ─────┘                                  │
+                                                                    ├─▶ Lagebild-Kern ─▶ Urteil (Sprachmodell) ─▶ Seite :7073
+ Netz-Scanner, Wächter (CISA KEV, BSI, OSV, EPSS …) ────────────────┘
+```
+
+## Schnellstart
+
+Zuerst das Dashboard, dann das Lagebild (es nutzt dessen Docker-Netze):
+
+```sh
+git clone https://github.com/ConsultPro-IT/cybersec-lagebild.git && cd cybersec-lagebild
+
+cd dashboard
+cp -r config.beispiel config      # Adressen und Dienste anpassen
+docker compose up -d && ./deploy.sh
+
+cd ../lagebild
+cp -r config.beispiel config      # Adressen, Geräte, Soll-Liste anpassen
+docker compose up -d && ./deploy.sh
+```
+
+Dashboard: `http://<Host>:7070`, Lagebild: `http://<Host>:7073`. Die Einzelheiten stehen in [`dashboard/README.md`](dashboard/README.md) und
+[`lagebild/README.md`](lagebild/README.md).
+
+## Wichtig vorab
+
+- **Anonymisierte Fassung eines privaten Projekts.** Alle Adressen (`192.168.10.x`), Namen und Beispiele in `config.beispiel/` sind erfunden. Die echten
+  Einstellungen liegen in `config/` und stehen in `.gitignore`.
+- **Beispielumgebung im Code:** Der Code kennt feste Rechner-Rollen (`nas`, `spark`, `jetson`, `dbserver`, `vm`, `laptop`, `gateway`). Wer andere Rechner hat,
+  passt sie an. Eine vollständig konfigurierbare Rollenliste fehlt noch.
+- **Keine Anmeldung.** Beide Teile gehören nur in ein vertrauenswürdiges Netz, nie ins offene Internet.
+- **Der Netz-Scanner** darf nur in Netzen laufen, für die Sie verantwortlich sind oder die dafür freigegeben sind.
+- **Keine Tests, kein Demo-Modus.** Zum Ausprobieren braucht es die Umgebung (Docker, ein Prometheus, ein Sprachmodell). Ein Demo-Modus mit Beispieldaten ist geplant.
+- Das Sprachmodell sieht Messdaten (Gerätenamen, interne Adressen, Befunde). Ein lokales Modell ist empfohlen.
+
+## Lizenz
+
+Code: [MIT](LICENSE). Drittanbieter: [SortableJS](https://github.com/SortableJS/Sortable) (MIT), Weltkarte aus [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei),
+Ortung mit „IP to City Lite“ von [DB-IP.com](https://db-ip.com) (CC BY 4.0), Angreifer-Adressen von [blocklist.de](https://www.blocklist.de). Die Schwachstellen- und
+Meldungsquellen (CISA KEV, EPSS, BSI/CERT-Bund, OSV, GitHub, Ubuntu, endoflife.date) haben eigene Nutzungsbedingungen. Dies ist ein privates Projekt ohne Gewähr
+und ersetzt keine Sicherheitsprüfung.

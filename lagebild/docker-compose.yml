@@ -1,0 +1,86 @@
+# Lagebild: LLM-gesteuerte Ansicht der Sicherheitslage im eigenen Netz, neben dem Dashboard (../dashboard).
+# Start:  cp -r config.beispiel config   (Werte anpassen)   dann   docker compose up -d   und   ./deploy.sh
+# Seite:  http://<Adresse des Docker-Hosts>:7073
+#
+# Voraussetzung: Das Dashboard läuft schon und liegt im Ordner `dashboard` (daher heißen seine Netze dashboard_default und dashboard_lan).
+services:
+  web:
+    image: nginx:alpine
+    container_name: lagebild-web
+    restart: unless-stopped
+    ports:
+      - 7073:80
+    volumes:
+      # Seite aus dem Volume (manche NAS-Systeme sperren den nginx-Worker per ACL aus Home-Ordnern aus); befüllen: ./deploy.sh
+      - site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - core
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # Kern: sammelt (Dashboard-Daten, Router-Geräteliste, Scan), wendet die festen Regeln an, lässt ein Sprachmodell urteilen.
+  # Nur lesende Zugriffe; das Sprachmodell hat keine Werkzeuge, keine Zugangsdaten und keine Schreibrechte.
+  core:
+    image: python:3.12-alpine
+    container_name: lagebild-core
+    restart: unless-stopped
+    command: python -u /app/server.py
+    environment:
+      TZ: CET-1CEST,M3.5.0,M10.5.0/3
+      PYTHONDONTWRITEBYTECODE: "1"
+      LAGEBILD_CONFIG: /config/config.json
+      LAGEBILD_DB: /data/lagebild.sqlite
+      SCAN_FILE: /scan/scan.json
+    volumes:
+      - ./core:/app:ro
+      - ./config:/config:ro            # config.json, soll.json, guard_registry.json (aus config.beispiel kopieren und anpassen)
+      - data:/data                     # Datenbank, Wächter-Zwischenspeicher, optional telegram.json und GeoIP-Datei (nie ins Repository)
+      - scan_data:/scan                # der Kern schreibt nur targets.json (Ziele für den Scanner), liest scan.json und probes.json
+    networks:
+      - default
+      - dash   # nur damit der Wächter den docker-proxy (nur lesend) des Dashboards erreicht: Image-Versionen der Container
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # Netzwerkscanner: eigene Adresse im Heimnetz (macvlan, hier 192.168.10.211), damit er alle Nachbarn sieht. Nur ARP und
+  # TCP-Verbindungsaufbau auf einer festen Portliste, nur im konfigurierten Netz. Den Docker-Host selbst sieht er nicht (macvlan);
+  # dessen Ports prüft der Kern über die Brücke.
+  # Wichtig: Scannen Sie nur Netze, für die Sie verantwortlich sind oder die ausdrücklich dafür freigegeben sind.
+  scan:
+    image: python:3.12-alpine
+    container_name: lagebild-scan
+    restart: unless-stopped
+    command: python -u /app/scan.py
+    environment:
+      TZ: CET-1CEST,M3.5.0,M10.5.0/3
+      PYTHONDONTWRITEBYTECODE: "1"
+      SCAN_FILE: /scan/scan.json
+    volumes:
+      - ./core:/app:ro
+      - scan_data:/scan
+    networks:
+      lan:
+        ipv4_address: 192.168.10.211     # anpassen: freie Adresse im eigenen Netz, außerhalb des DHCP-Bereichs
+        mac_address: "02:42:c0:a8:0a:d3" # anpassen: Docker leitet sie aus der Adresse ab (02:42 + Adresse in Hexadezimal)
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+networks:
+  lan:
+    external: true
+    name: dashboard_lan   # das macvlan-Netz des Dashboards
+  dash:
+    external: true
+    name: dashboard_default   # Brücke des Dashboards, dort lauscht der docker-proxy (lesender Docker-Zugriff)
+
+volumes:
+  site:
+  data:
+  scan_data:

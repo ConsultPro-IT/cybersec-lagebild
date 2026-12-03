@@ -1,0 +1,356 @@
+{
+  "stand": "2026-01-01",
+  "hinweis": "BEISPIEL mit erfundenen Geräten und Diensten: Kopieren nach config/soll.json und an das eigene Netz anpassen. Das ist, wie es sein SOLL, nicht, wie es ist. 'erwartet': anmeldung (verlangt Anmeldung), offen (bewusst offen, 'grund' ist Pflicht), aus (darf nicht erreichbar sein), dienst (bekannt, keine Anmeldeprüfung möglich), schluessel (SSH nur mit Schlüssel). 'bekannt' = bekannte Abweichung mit Verweis auf die Maßnahme (Befund bleibt ein Hinweis statt einer Warnung). 'web' + 'pfad' = Prüfung per GET ohne Zugangsdaten. 'spa' = Seite zeigt die Anmeldung erst im Browser (nie als offen werten). 'json_wahr' = Schlüssel der JSON-Antwort, die nicht wahr sein dürfen (Einrichtung/Registrierung offen). 'vollstaendig' = jeder offene Port der Scanliste muss hier stehen.",
+  "karte": {
+    "hinweis": "Daten für die Angriffskarte. Heimat = Standort des Heimnetzes (Beispiel: Mitte Deutschlands). Gegenstellen = Dienste im Internet, mit denen das Netz spricht (richtung: ein = Abruf ins Netz, beide = Zugang in beide Richtungen; lage: t/b/l/r = Beschriftung oben/unten/links/rechts). Aussen = die einzigen Wege von außen ins Netz. Schluessel = Geräte, auf denen SSH-Schlüssel für andere Geräte liegen. Aussen und Schluessel sind NICHT automatisch gemessen. Knoten (optional) ersetzt die eingebaute Beispiel-Liste der Geräte auf der Karte.",
+    "heimat": {
+      "lon": 10.45,
+      "lat": 51.17
+    },
+    "gegenstellen": [
+      {
+        "name": "VPN-Anbieter",
+        "sub": "Zugang von unterwegs",
+        "lon": -79.4,
+        "lat": 43.7,
+        "richtung": "beide",
+        "lage": "t"
+      },
+      {
+        "name": "CISA KEV · EPSS",
+        "sub": "Schwachstellen-Feeds",
+        "lon": -77.0,
+        "lat": 38.9,
+        "richtung": "ein",
+        "lage": "r"
+      },
+      {
+        "name": "GitHub",
+        "sub": "Versionsprüfung",
+        "lon": -122.4,
+        "lat": 37.8,
+        "richtung": "ein",
+        "lage": "b"
+      },
+      {
+        "name": "Messenger",
+        "sub": "Benachrichtigung",
+        "lon": 55.3,
+        "lat": 25.2,
+        "richtung": "beide",
+        "lage": "r"
+      }
+    ],
+    "aussen": [
+      {
+        "ziel": "192.168.10.155",
+        "weg": "VPN",
+        "schutz": "Schlüssel nötig",
+        "beleg": "Beispiel, nicht automatisch gemessen"
+      }
+    ],
+    "geraete_extra": [
+      {
+        "ip": "192.168.10.49",
+        "name": "Laptop",
+        "sub": "Arbeitsgerät"
+      }
+    ],
+    "schluessel": [
+      {
+        "von": "192.168.10.49",
+        "auf": [
+          "192.168.10.62",
+          "192.168.10.178",
+          "192.168.10.200"
+        ],
+        "beleg": "Beispiel: SSH-Schlüssel liegen auf dem Laptop"
+      }
+    ]
+  },
+  "geraete": {
+    "192.168.10.62": {
+      "name": "NAS",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        },
+        {
+          "port": 80,
+          "name": "Verwaltungsoberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "spa": true
+        },
+        {
+          "port": 443,
+          "name": "Verwaltungsoberfläche (TLS)",
+          "erwartet": "anmeldung",
+          "web": "https",
+          "spa": true
+        },
+        {
+          "port": 445,
+          "name": "SMB",
+          "erwartet": "dienst"
+        },
+        {
+          "port": 3300,
+          "name": "Grafana",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "pfad": "/api/search"
+        },
+        {
+          "port": 7070,
+          "name": "Dashboard",
+          "erwartet": "offen",
+          "web": "http",
+          "grund": "Heimnetz-Dashboard, liefert nur lesbare Statusdaten"
+        },
+        {
+          "port": 7072,
+          "name": "Speedtest",
+          "erwartet": "offen",
+          "grund": "liefert nur Messergebnisse an das Dashboard"
+        },
+        {
+          "port": 7073,
+          "name": "Lagebild",
+          "erwartet": "offen",
+          "web": "http",
+          "grund": "Anzeige nur im Heimnetz; Änderungen verlangen den Schutzkopf"
+        },
+        {
+          "port": 8080,
+          "name": "Dateimanager",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "pfad": "/api/v1/status"
+        },
+        {
+          "port": 9090,
+          "name": "Prometheus",
+          "erwartet": "offen",
+          "web": "http",
+          "pfad": "/-/ready",
+          "grund": "Das Lagebild prüft den Port aus dem LAN; Schließen ist geplant"
+        },
+        {
+          "port": 8081,
+          "name": "Wiki",
+          "erwartet": "anmeldung",
+          "web": "http"
+        },
+        {
+          "port": 5900,
+          "name": "Fernzugriff",
+          "erwartet": "aus",
+          "bekannt": "Beispiel: Dienst angehalten, nicht mehr nötig"
+        }
+      ]
+    },
+    "192.168.10.178": {
+      "name": "Spark",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        },
+        {
+          "port": 3000,
+          "name": "Chat-Oberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "pfad": "/api/config",
+          "json_wahr": [
+            "onboarding",
+            "features.enable_signup"
+          ],
+          "json_anmeldung": [
+            "features.auth"
+          ]
+        },
+        {
+          "port": 8000,
+          "name": "LLM-Server",
+          "erwartet": "offen",
+          "web": "http",
+          "pfad": "/v1/models",
+          "grund": "Beispiel: bewusst ohne Schlüssel, nur im Heimnetz; Absicherung geplant"
+        },
+        {
+          "port": 9100,
+          "name": "Node-Exporter",
+          "erwartet": "offen",
+          "web": "http",
+          "pfad": "/metrics",
+          "grund": "wird von Prometheus abgefragt"
+        },
+        {
+          "port": 9102,
+          "name": "Messdienst",
+          "erwartet": "dienst",
+          "grund": "antwortet nur dem Docker-Host (Adressfilter): von dort aus sieht er offen aus, deshalb keine Prüfung"
+        }
+      ]
+    },
+    "192.168.10.200": {
+      "name": "Jetson",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        },
+        {
+          "port": 8080,
+          "name": "Sprachdienst",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "pfad": "/v1/models"
+        },
+        {
+          "port": 9101,
+          "name": "Messdienst",
+          "erwartet": "dienst",
+          "grund": "antwortet nur dem Docker-Host (Adressfilter)"
+        },
+        {
+          "port": 9102,
+          "name": "Messdienst",
+          "erwartet": "dienst",
+          "grund": "antwortet nur dem Docker-Host (Adressfilter)"
+        }
+      ]
+    },
+    "192.168.10.155": {
+      "name": "VPN-Gateway",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        }
+      ]
+    },
+    "192.168.10.166": {
+      "name": "VM",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        }
+      ]
+    },
+    "192.168.10.176": {
+      "name": "dbserver",
+      "vollstaendig": true,
+      "dienste": [
+        {
+          "port": 22,
+          "name": "SSH",
+          "erwartet": "schluessel"
+        },
+        {
+          "port": 1433,
+          "name": "SQL Server",
+          "erwartet": "dienst"
+        }
+      ]
+    },
+    "192.168.10.1": {
+      "name": "Router",
+      "vollstaendig": false,
+      "dienste": [
+        {
+          "port": 21,
+          "name": "FTP",
+          "erwartet": "aus",
+          "bekannt": "Beispiel: FTP-Freigabe des Routers abschalten, wenn ungenutzt"
+        },
+        {
+          "port": 53,
+          "name": "DNS",
+          "erwartet": "dienst"
+        },
+        {
+          "port": 80,
+          "name": "Router-Oberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "spa": true
+        },
+        {
+          "port": 443,
+          "name": "Router-Oberfläche (TLS)",
+          "erwartet": "anmeldung",
+          "web": "https",
+          "spa": true
+        }
+      ]
+    },
+    "192.168.10.24": {
+      "name": "Switch",
+      "vollstaendig": false,
+      "dienste": [
+        {
+          "port": 80,
+          "name": "Weboberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "spa": true
+        }
+      ]
+    },
+    "192.168.10.25": {
+      "name": "Access Point 1",
+      "vollstaendig": false,
+      "dienste": [
+        {
+          "port": 80,
+          "name": "Weboberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "spa": true
+        },
+        {
+          "port": 443,
+          "name": "Weboberfläche (TLS)",
+          "erwartet": "anmeldung",
+          "web": "https",
+          "spa": true
+        }
+      ]
+    },
+    "192.168.10.26": {
+      "name": "Access Point 2",
+      "vollstaendig": false,
+      "dienste": [
+        {
+          "port": 80,
+          "name": "Weboberfläche",
+          "erwartet": "anmeldung",
+          "web": "http",
+          "spa": true
+        },
+        {
+          "port": 443,
+          "name": "Weboberfläche (TLS)",
+          "erwartet": "anmeldung",
+          "web": "https",
+          "spa": true
+        }
+      ]
+    }
+  }
+}
