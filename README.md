@@ -12,6 +12,35 @@ Das Lagebild **liest nur**: Es verändert nichts auf den Rechnern, führt keine 
 
 Als Gegenstück für den Mac gibt es ein [Desktop-Widget mit Fenster](https://github.com/ConsultPro-IT/cybersec-lagebild-widget), das die Daten dieses Lagebilds anzeigt.
 
+## So sieht es aus
+
+Alle Bilder zeigen **erfundene Beispielwerte** (Netz `192.168.10.x`, ausgedachte Geräte, Kennungen wie `CVE-2099-…`); nichts stammt aus einem echten Netz.
+
+![Lagebild, dunkel](docs/bilder/lagebild-uebersicht.png)
+
+| Welt: Herkunft der Angriffe | Meine Geräte: Meldungen und Bestand |
+|---|---|
+| ![Welt](docs/bilder/lagebild-welt.png) | ![Meine Geräte](docs/bilder/lagebild-meine-geraete.png) |
+| **Angriffskarte: Was erreicht ein Angreifer von wo aus?** | **Sicherheit: Befunde des Wächters** |
+| ![Angriffskarte](docs/bilder/lagebild-angriffskarte.png) | ![Sicherheit](docs/bilder/lagebild-sicherheit.png) |
+
+![Lagebild, hell](docs/bilder/lagebild-uebersicht-hell.png)
+
+![Dashboard](docs/bilder/dashboard-uebersicht.png)
+
+Weitere Bilder des Dashboards stehen in [`dashboard/README.md`](dashboard/README.md).
+
+### Selbst ausprobieren, ohne Docker und ohne Rechner dahinter
+
+Der Demo-Server liefert die echte Oberfläche mit erfundenen Daten. Nur Python 3, nichts wird installiert:
+
+```sh
+python3 demo/demo_server.py lagebild     # http://127.0.0.1:7073
+python3 demo/demo_server.py dashboard    # http://127.0.0.1:7070
+```
+
+Die Demo zeigt nur an: Rückmeldungen, Fragen und der Speedtest werden freundlich abgelehnt. Mehr dazu in [`demo/README.md`](demo/README.md).
+
 ## Aufbau
 
 ```
@@ -49,7 +78,7 @@ Dashboard: `http://<Host>:7070`, Lagebild: `http://<Host>:7073`. Die Einzelheite
   passt sie an. Eine vollständig konfigurierbare Rollenliste fehlt noch.
 - **Keine Anmeldung.** Beide Teile gehören nur in ein vertrauenswürdiges Netz, nie ins offene Internet.
 - **Der Netz-Scanner** darf nur in Netzen laufen, für die Sie verantwortlich sind oder die dafür freigegeben sind.
-- **Keine Tests, kein Demo-Modus.** Zum Ausprobieren braucht es die Umgebung (Docker, ein Prometheus, ein Sprachmodell). Ein Demo-Modus mit Beispieldaten ist geplant.
+- **Keine automatisierten Tests.** Zum Ausprobieren ohne eigene Umgebung gibt es die [Demo](demo) mit erfundenen Daten; der echte Betrieb braucht Docker, ein Prometheus und ein Sprachmodell.
 - Das Sprachmodell sieht Messdaten (Gerätenamen, interne Adressen, Befunde). Ein lokales Modell ist empfohlen.
 
 ## Lizenz

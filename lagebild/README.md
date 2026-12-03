@@ -6,6 +6,11 @@ mit einem NAS, ein paar Servern und einem Router.
 
 Das Lagebild **liest nur**. Es verändert nichts auf den Rechnern, es führt keine Befehle aus und das Modell hat weder Werkzeuge noch Zugangsdaten.
 
+![Lagebild mit Beispielwerten](../docs/bilder/lagebild-uebersicht.png)
+
+*Alle Werte in den Bildern sind erfunden.* Weitere Ansichten (Welt, Meine Geräte, Angriffskarte, Sicherheit) stehen in der [Hauptseite des Repositories](../README.md#so-sieht-es-aus). Ohne Docker und ohne eigene
+Rechner ausprobieren: `python3 demo/demo_server.py lagebild` im Hauptordner, dann `http://127.0.0.1:7073`.
+
 > Dieser Ordner enthält die **anonymisierte Fassung** eines privaten Projekts. Alle Adressen (`192.168.10.x`), Gerätenamen und Beispiele in
 > `config.beispiel/` sind erfunden. Der Code geht von einer **Beispielumgebung** aus (Rollen `nas`, `spark`, `jetson`, `dbserver`, `vm`, `laptop`,
 > `gateway`, `netz`); siehe [Grenzen](#grenzen).
@@ -106,7 +111,7 @@ Schreibend sind nur `POST /api/feedback` (Rückmeldungen, Notizen, Bestätigunge
 - **Beispielumgebung im Code.** Die Rollen-Kennungen (`nas`, `spark`, `jetson`, `dbserver`, `vm`, `laptop`, `gateway`, `netz`) und die Messwerte je Rolle
   stehen in `core/view.py`, `core/judge.py` und `site/` fest. Wer andere Rechner hat, benennt sie um oder ergänzt sie dort. Es fehlt eine vollständig
   konfigurierbare Rollenliste.
-- Keine automatisierten Tests. Der Code ist aus dem laufenden Betrieb gewachsen und auf Deutsch kommentiert.
+- Keine automatisierten Tests; zum Ausprobieren gibt es die Demo (`demo/`) mit erfundenen Daten. Der Code ist aus dem laufenden Betrieb gewachsen und auf Deutsch kommentiert.
 - Einige Kommentare verweisen auf Hilfsskripte des Betreibers (`audit/…`), die hier nicht dabei sind; der Messagent erzeugt die Bestandsaufnahme selbst.
 - Die Texte der Oberfläche und der Modell-Anweisungen sind Deutsch.
 

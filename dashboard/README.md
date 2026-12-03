@@ -5,6 +5,27 @@ und Wetter. Das Dashboard ist die Datenquelle für das [Lagebild](../lagebild): 
 
 Alles läuft als kleine Docker-Dienste mit **nur der Python-Standardbibliothek** und nginx, ohne Datenbank und ohne Abhängigkeiten.
 
+## So sieht es aus
+
+Alle Bilder zeigen **erfundene Beispielwerte** (Netz `192.168.10.x`, ausgedachte Geräte und Zahlen); nichts stammt aus einem echten Netz.
+
+![Übersicht, dunkel](../docs/bilder/dashboard-uebersicht.png)
+
+![Übersicht, hell](../docs/bilder/dashboard-uebersicht-hell.png)
+
+![Betriebsübersicht](../docs/bilder/dashboard-betrieb.png)
+
+![WLAN](../docs/bilder/dashboard-wlan.png)
+
+**Selbst ansehen, ohne Docker und ohne Rechner dahinter:** Im Hauptordner des Repositories startet
+
+```sh
+python3 demo/demo_server.py dashboard      # http://127.0.0.1:7070
+```
+
+die Oberfläche mit denselben erfundenen Daten (Standardbibliothek, nur auf `127.0.0.1`). Die Daten stehen in [`demo/daten_dashboard.py`](../demo/daten_dashboard.py).
+Das Wetter holt der Browser trotzdem live bei Open-Meteo und Brightsky (für die Mitte Deutschlands).
+
 ## Bestandteile
 
 | Dienst | Aufgabe | Quelle |

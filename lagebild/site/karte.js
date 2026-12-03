@@ -325,7 +325,7 @@
       var parts = [];
       if (S.start === 'internet') {
         parts.push((k.aussen || []).length ? 'Von außen führen nur diese Wege ins Netz: ' + lst((k.aussen || []).map(function (a) { var n = nodeOf(a.ziel); return a.weg + (n ? ' (' + n.name + ')' : ''); })) + '. Alle verlangen ein Geheimnis. Alles andere liegt hinter dem Provider-NAT.' : 'Es ist kein Weg von außen hinterlegt.');
-        parts.push((k.aussen || []).length ? 'Das stammt aus der Landkarte vom 12.11.2026 und wird nicht automatisch gemessen.' : 'Ob das Netz von außen erreichbar ist (Portfreigaben der FRITZ!Box, VPN), ist weder erfasst noch gemessen. Die Karte zeigt deshalb nur, was Geräte im ' + NW + ' voneinander erreichen.');
+        parts.push((k.aussen || []).length ? 'Das stammt aus der Soll-Liste (Abschnitt karte) und wird nicht automatisch gemessen.' : 'Ob das Netz von außen erreichbar ist (Portfreigaben der FRITZ!Box, VPN), ist weder erfasst noch gemessen. Die Karte zeigt deshalb nur, was Geräte im ' + NW + ' voneinander erreichen.');
       } else {
         if (reds.length) parts.push(start.from + ' erreicht ein Angreifer ' + (reds.length === 1 ? '1 Dienst' : reds.length + ' Dienste') + ' ohne Anmeldung: ' + lst(reds.slice(0, 6).map(function (i) { return i.dev + ' · ' + i.name; })) + (reds.length > 6 ? ' und ' + (reds.length - 6) + ' weitere' : '') + '.');
         if (own.length) parts.push('Auf dem ' + start.name + ' liegen außerdem SSH-Schlüssel für ' + lst(uniq(own.map(function (i) { return i.dev; }))) + '. Wer ' + start.name + ' übernimmt, verwaltet damit diese Geräte.');
