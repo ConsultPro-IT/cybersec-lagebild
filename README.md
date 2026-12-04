@@ -10,7 +10,8 @@ ein paar Servern und einem Router. Beides läuft als kleine Docker-Dienste mit n
 
 Das Lagebild **liest nur**: Es verändert nichts auf den Rechnern, führt keine Befehle aus, und das Modell hat weder Werkzeuge noch Zugangsdaten.
 
-Als Gegenstück für den Mac gibt es ein [Desktop-Widget mit Fenster](https://github.com/ConsultPro-IT/cybersec-lagebild-widget), das die Daten dieses Lagebilds anzeigt.
+Als Gegenstück für den Mac gibt es ein [Desktop-Widget mit Fenster](https://github.com/ConsultPro-IT/cybersec-lagebild-widget), das die Daten dieses Lagebilds anzeigt,
+und einen Satz von acht weiteren [Desktop-Widgets](https://github.com/ConsultPro-IT/cybersec-mywidgets) (Lage-Ampel, Infrastruktur-Puls, Netz und Internet, Kalender, Wetter und mehr), die Dashboard und Lagebild als Datenquelle nutzen.
 
 ## So sieht es aus
 
